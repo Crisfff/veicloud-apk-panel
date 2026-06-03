@@ -1,89 +1,136 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <title>VeyCloud TV</title>
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 
-    <style>
-        body{
-            background:#0f0f0f;
-            color:white;
-            font-family:Arial;
-            text-align:center;
-            padding:30px;
-        }
+<title>VeyCloud TV</title>
 
-        input{
-            width:90%;
-            max-width:700px;
-            padding:15px;
-            border:none;
-            border-radius:10px;
-        }
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 
-        button{
-            padding:15px 30px;
-            border:none;
-            border-radius:10px;
-            margin-top:10px;
-            cursor:pointer;
-        }
+<style>
 
-        .save{
-            background:#4CAF50;
-            color:white;
-        }
+body{
+    background:#0f0f0f;
+    color:white;
+    font-family:Arial, sans-serif;
+    text-align:center;
+    padding:30px;
+}
 
-        .download{
-            background:#2196F3;
-            color:white;
-            margin-top:20px;
-        }
-    </style>
+.card{
+    max-width:700px;
+    margin:auto;
+}
+
+input{
+    width:100%;
+    padding:15px;
+    border:none;
+    border-radius:12px;
+    margin-top:15px;
+}
+
+button{
+    width:100%;
+    padding:15px;
+    border:none;
+    border-radius:12px;
+    margin-top:15px;
+    cursor:pointer;
+    font-size:16px;
+}
+
+.save{
+    background:#28a745;
+    color:white;
+}
+
+.download{
+    background:#007bff;
+    color:white;
+}
+
+</style>
+
 </head>
+
 <body>
+
+<div class="card">
 
 <h1>VeyCloud TV</h1>
 
 <input
 id="apkUrl"
-placeholder="Pega aquí tu enlace APK">
-
-<br>
+placeholder="Pega aquí el enlace APK">
 
 <button class="save" onclick="saveLink()">
 Guardar enlace
 </button>
 
-<br>
-
 <button class="download" onclick="downloadApk()">
 Descargar APK
 </button>
 
+</div>
+
 <script>
+
+const firebaseConfig = {
+
+apiKey: "AIzaSyCaAZglwsanZLsby444jDCS-dVBd_zZmCQ",
+
+authDomain: "ido-pay-2b46e.firebaseapp.com",
+
+databaseURL: "https://ido-pay-2b46e-default-rtdb.firebaseio.com",
+
+projectId: "ido-pay-2b46e",
+
+storageBucket: "ido-pay-2b46e.appspot.com",
+
+messagingSenderId: "806766203585",
+
+appId: "1:806766203585:web:5f316f5cd8d43aac54fa40"
+
+};
+
+firebase.initializeApp(firebaseConfig);
+
+const db = firebase.database();
 
 function saveLink(){
 
-    localStorage.setItem(
-        "apk_url",
-        document.getElementById("apkUrl").value
-    );
+    const url =
+    document.getElementById("apkUrl").value;
 
-    alert("Guardado");
+    db.ref("apk/url").set(url);
+
+    alert("Enlace guardado");
+
 }
 
 function downloadApk(){
 
-    let url =
-    localStorage.getItem("apk_url");
+    db.ref("apk/url")
+    .once("value")
+    .then(snapshot => {
 
-    if(!url){
-        alert("No hay enlace guardado");
-        return;
-    }
+        const url = snapshot.val();
 
-    window.location.href = url;
+        if(url){
+
+            window.location.href = url;
+
+        }else{
+
+            alert("No existe APK");
+
+        }
+
+    });
+
 }
 
 </script>
